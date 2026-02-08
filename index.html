@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel de Controle - AD Margem Esquerda</title>
+    <style>
+        /* AQUI VOCÊ MUDA AS CORES VISUAIS */
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #e9ecef; margin: 0; display: flex; flex-direction: column; align-items: center; }
+        
+        header { 
+            background: #1a2a6c; /* Azul Marinho Profissional */
+            color: white; 
+            width: 100%; 
+            padding: 20px; 
+            text-align: center; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3); 
+        }
+
+        .container { display: grid; grid-template-columns: 320px 1fr; gap: 25px; padding: 25px; max-width: 1300px; width: 100%; box-sizing: border-box; }
+        
+        .menu { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); border-top: 5px solid #1a2a6c; }
+        
+        .content { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+
+        /* Estilo dos Botões */
+        button { background: #28a745; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; width: 100%; margin-bottom: 12px; font-weight: bold; transition: 0.3s; }
+        button:hover { background: #218838; transform: translateY(-2px); }
+        
+        .btn-projetor { background: #007bff; }
+        .btn-projetor:hover { background: #0069d9; }
+        
+        .btn-limpar { background: #dc3545; margin-top: 20px; }
+        .btn-limpar:hover { background: #c82333; }
+
+        input { width: 100%; padding: 12px; margin-bottom: 12px; border: 2px solid #dee2e6; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        input:focus { border-color: #1a2a6c; outline: none; }
+
+        h3 { color: #1a2a6c; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-top: 0; font-size: 18px; }
+        .status { color: #6c757d; font-size: 14px; margin-bottom: 15px; text-align: center; }
+        
+        #preview { 
+            border: 2px dashed #cbd3da; 
+            padding: 40px; 
+            text-align: center; 
+            color: #6c757d; 
+            border-radius: 8px;
+            background: #f8f9fa;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 style="margin:0; letter-spacing: 1px;">Assembléia de Deus - Margem Esquerda</h1>
+    <span style="font-size: 0.9em; opacity: 0.8;">Portal de Projeção e Mídia</span>
+</header>
+
+<div class="container">
+    <div class="menu">
+        <button class="btn-projetor" onclick="abrirProjetor()">1. ABRIR TELA DO PROJETOR</button>
+        <div class="status" id="statusProj">Status: Aguardando Conexão...</div>
+        
+        <h3>Bíblia Sagrada</h3>
+        <input type="text" id="bibliaTxt" placeholder="Livro, Cap e Vers (Ex: João 3:16)">
+        <button onclick="enviarTexto('biblia')">Projetar Versículo</button>
+
+        <h3>Harpa Cristã</h3>
+        <input type="number" id="harpaNum" placeholder="Número do Hino">
+        <button onclick="enviarTexto('harpa')">Projetar Hino</button>
+
+        <h3>Vídeos / Avisos</h3>
+        <input type="text" id="videoUrl" placeholder="Link do YouTube">
+        <button onclick="enviarVideo()">Transmitir Vídeo</button>
+        
+        <button class="btn-limpar" onclick="limparTela()">LIMPAR TELÃO</button>
+    </div>
+
+    <div class="content">
+        <h2 style="color: #1a2a6c; margin-top: 0;">Monitor de Transmissão</h2>
+        <p style="color: #666;">O que estiver aparecendo no quadro abaixo é o que a igreja está vendo no telão:</p>
+        
+        <div id="preview">
+            Aguardando comando...
+        </div>
+
+        <div style="margin-top: 30px; padding: 15px; background: #fff3cd; border-radius: 8px; color: #856404; font-size: 13px;">
+            <strong>Dica:</strong> Após clicar em "Abrir Tela do Projetor", arraste a nova janela para o projetor e pressione <b>F11</b> para tela cheia.
+        </div>
+    </div>
+</div>
+
+<script>
+    let janelaProjetor = null;
+
+    function abrirProjetor() {
+        janelaProjetor = window.open("", "ProjetorADME", "width=800,height=600");
+        janelaProjetor.document.write(`
+            <html>
+            <head>
+                <title>PROJEÇÃO - AD MARGEM ESQUERDA</title>
+                <style>
+                    body { background: black; color: white; margin: 0; display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden; font-family: 'Arial', sans-serif; text-align: center; }
+                    #display { width: 90%; font-size: 60px; font-weight: bold; text-shadow: 3px 3px 5px rgba(0,0,0,0.5); }
+                    iframe { width: 100vw; height: 100vh; border: none; }
+                </style>
+            </head>
+            <body>
+                <div id="display">SEJAM BEM-VINDOS</div>
+            </body>
+            </html>
+        `);
+        document.getElementById('statusProj').innerText = "Status: CONECTADO AO PROJETOR";
+        document.getElementById('statusProj').style.color = "#28a745";
+        document.getElementById('statusProj').style.fontWeight = "bold";
+    }
+
+    function enviarTexto(tipo) {
+        if (!janelaProjetor || janelaProjetor.closed) {
+            alert("Por favor, clique primeiro no botão azul para abrir a tela do projetor.");
+            return;
+        }
+        let texto = "";
+        if(tipo === 'biblia') {
+            texto = document.getElementById('bibliaTxt').value;
+        } else {
+            texto = "Hino " + document.getElementById('harpaNum').value;
+        }
+
+        janelaProjetor.document.body.innerHTML = `<div id="display">${texto.toUpperCase()}</div>`;
+        janelaProjetor.document.body.style.background = "black";
+        document.getElementById('preview').innerHTML = `<span style="font-size: 24px; color: #1a2a6c; font-weight: bold;">${texto}</span>`;
+    }
+
+    function enviarVideo() {
+        if (!janelaProjetor || janelaProjetor.closed) return;
+        let url = document.getElementById('videoUrl').value;
+        let videoId = "";
+        
+        if(url.includes('v=')) {
+            videoId = url.split('v=')[1].split('&')[0];
+        } else {
+            videoId = url.split('/').pop();
+        }
+        
+        let embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+        janelaProjetor.document.body.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        document.getElementById('preview').innerHTML = "<b>Transmitindo Vídeo do YouTube</b>";
+    }
+
+    function limparTela() {
+        if (janelaProjetor) {
+            janelaProjetor.document.body.innerHTML = '<div id="display"></div>';
+            janelaProjetor.document.body.style.background = "black";
+            document.getElementById('preview').innerText = "Tela Limpa (Preto)";
+        }
+    }
+</script>
+
+</body>
+</html>
